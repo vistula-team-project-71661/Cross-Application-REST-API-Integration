@@ -23,8 +23,8 @@ export async function partner(env,fetcher=fetch){
   if(url.protocol!=="https:"||url.username||url.password||url.pathname!=="/"||url.search||url.hash)throw Error("Invalid partner URL");
   const signal=AbortSignal.timeout(4800);
   const read=async path=>{
-   const response=await fetcher(base+path,{signal,redirect:"error",headers:{Accept:"application/json","User-Agent":"denys-parts/1.0 (student 71661)"}});
-   if(!response.ok) throw Error("Partner HTTP "+response.status);
+   const response=await fetcher(base+path,{signal,redirect:"error",headers:{Accept:"application/json"}});
+   if(!response.ok) throw Error(`Partner ${path} returned HTTP ${response.status}`);
    return response.json();
   };
   const [data,identity]=await Promise.all([read("/api/products"),read("/api/info")]);
@@ -32,7 +32,8 @@ export async function partner(env,fetcher=fetch){
   const snapshot={info:identity,products:data.filter(validPartner),timestamp:new Date().toISOString()};
   try{await env.DB.prepare("INSERT INTO partner_cache VALUES (?, ?, ?) ON CONFLICT(base) DO UPDATE SET payload=excluded.payload,saved_at=excluded.saved_at WHERE excluded.saved_at >= partner_cache.saved_at").bind(base,JSON.stringify(snapshot),snapshot.timestamp).run();}catch(e){console.error("Cache write failed",e);}
   return {state:"live",...snapshot};
- }catch{
+ }catch(error){
+  console.warn("Partner catalogue request failed", error.message);
   try{const row=await env.DB.prepare("SELECT payload FROM partner_cache WHERE base=?").bind(base).first();return row?{state:"cached",...JSON.parse(row.payload)}:unavailable;}catch{return unavailable;}
  }
 }

@@ -1,5 +1,6 @@
 {
 "name":"denys-market-71661","main":"src/worker.js","compatibility_date":"2026-12-01",
+"compatibility_flags":["global_fetch_strictly_public"],
 "assets":{"directory":"public","binding":"ASSETS","run_worker_first":["/api/*"]},
 "vars":{"PARTNER_API_BASE_URL":"https://kate-market-72354.kalyna-kateryna-72354.workers.dev"},
 "d1_databases":[{"binding":"DB","database_name":"denys-market-71661","database_id":"00000000-0000-0000-0000-000000000000"}]
