@@ -23,7 +23,7 @@ export async function partner(env,fetcher=fetch){
   if(url.protocol!=="https:"||url.username||url.password||url.pathname!=="/"||url.search||url.hash)throw Error("Invalid partner URL");
   const signal=AbortSignal.timeout(4800);
   const read=async path=>{
-   const response=await fetcher(base+path,{signal,redirect:"error",headers:{Accept:"application/json"}});
+   const response=await fetcher(base+path,{signal,redirect:"manual",headers:{Accept:"application/json"}});
    if(!response.ok) throw Error(`Partner ${path} returned HTTP ${response.status}`);
    return response.json();
   };
